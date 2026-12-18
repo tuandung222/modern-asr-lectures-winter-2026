@@ -78,6 +78,8 @@ ignore = [
 
 [tool.ruff.lint.per-file-ignores]
 "course/**" = ["E402"]
+# notebook cells: late imports, bare expressions, teaching-style code
+"notebooks/**" = ["E402", "B018", "E731", "SIM105", "B905", "PT018", "RUF059", "RUF005", "NPY002", "C416", "B007"]
 "tests/**" = ["SIM905"]          # "a b c".split() reads better than list literals in tests
 
 [tool.pytest.ini_options]

@@ -8,7 +8,7 @@ jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - uses: astral-sh/setup-uv@v6
       - name: Install (CPU torch keeps CI small)
         run: |
@@ -22,5 +22,9 @@ jobs:
       - name: Type check (advisory)
         continue-on-error: true
         run: uvx ty check src
+      - name: Notebooks match their sources
+        run: python scripts/build_notebooks.py --check
+      - name: Notebook outputs leak no machine paths
+        run: python scripts/scrub_notebook_outputs.py --check
       - name: Tests
         run: uv run --no-sync pytest -m "not slow"

@@ -30,7 +30,8 @@ uv run masr stream-file talk.wav -l vi       # watch partials and finals arrive
 
 | Path | What |
 |---|---|
-| [`course/`](course/README.md) | 17 chapters: concepts → code → lab → exercises |
+| [`course/`](course/README.md) | 17 lectures: notes → code → lab → exercises |
+| [`notebooks/`](notebooks/) | one Colab notebook per lecture, pre-executed (sources in `notebooks/py/`) |
 | `src/modern_asr/audio` | resampling, STFT, mel filterbank, Whisper-exact log-mel, SpecAugment |
 | `src/modern_asr/losses` | CTC and RNN-T losses from scratch (match PyTorch / brute force) |
 | `src/modern_asr/decoding` | greedy + prefix beam search with LM shallow fusion |

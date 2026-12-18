@@ -36,3 +36,11 @@ bench model="whisper-tiny" dataset="librispeech-test-clean" limit="100":
 
 serve model="whisper-tiny" port="8000":
     uv run masr serve --model {{model}} --port {{port}}
+
+# rebuild notebooks/*.ipynb from notebooks/py/*.py (keeps executed outputs when sources are unchanged)
+notebooks:
+    uv run python scripts/build_notebooks.py
+
+# execute notebooks in place with the current env (needs nbclient, ipykernel)
+run-notebooks *args:
+    uv run python scripts/execute_notebooks.py {{args}}
