@@ -8,11 +8,12 @@ __pycache__/
 dist/
 build/
 
-# never commit data, weights or results
-runs/
-data/
-models/
-checkpoints/
+# never commit data, weights or results (anchored to the repo root: src/modern_asr/{data,models}
+# are source packages and must stay tracked)
+/runs/
+/data/
+/models/
+/checkpoints/
 *.wav
 *.flac
 *.mp3
