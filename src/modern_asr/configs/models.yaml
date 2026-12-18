@@ -1,0 +1,161 @@
+# Model registry. Snapshot: 2026-12-18 22:10 (GMT+7). See docs/landscape-2026.md for sources.
+# `verified: true` only after `masr bench` has run the entry in this repo; everything else came from
+# model cards / release posts and may need its id or options fixed. Check licenses before production use.
+
+# ------------------------------------------------------------------ attention encoder-decoder (AED)
+whisper-tiny:
+  backend: hf
+  model_id: openai/whisper-tiny
+  family: AED (Whisper)
+  params: 39M
+  languages: 99 (incl. vi)
+  license: MIT
+  released: 2022-09
+  notes: "smoke tests and CPU labs. Bench 2026-12-18 (CPU, batch 1, 20 utts librispeech-test-clean): WER 8.4%, RTFx 11.5"
+  verified: true
+
+whisper-large-v3-turbo:
+  backend: hf
+  model_id: openai/whisper-large-v3-turbo
+  family: AED (Whisper, 4-layer decoder)
+  params: 809M
+  languages: 99 (incl. vi)
+  license: MIT
+  released: 2024-10
+  notes: the default multilingual baseline
+
+whisper-large-v3-turbo-ct2-int8:
+  backend: faster_whisper
+  model_id: large-v3-turbo
+  options: {compute_type: int8_float16}
+  family: AED (Whisper) via CTranslate2
+  params: 809M
+  languages: 99 (incl. vi)
+  license: MIT
+  notes: quantization lab (course/13); compare with compute_type float16
+
+phowhisper-large:
+  backend: hf
+  model_id: vinai/PhoWhisper-large
+  family: AED (Whisper fine-tune)
+  params: 1.55B
+  languages: vi
+  license: BSD-3-Clause
+  released: 2024-01
+  notes: Vietnamese Whisper fine-tune (844h); strong VI baseline
+
+cohere-transcribe-03-2026:
+  backend: hf
+  model_id: CohereLabs/cohere-transcribe-03-2026
+  options: {trust_remote_code: true}
+  family: AED
+  params: 2B
+  languages: multilingual (check card for vi)
+  license: Apache-2.0
+  released: 2026-03
+  notes: led the Open ASR Leaderboard at release; Cohere now recommends Transcribe 2 (2B / 450M Nano)
+
+# ------------------------------------------------------------------ transducers / CTC (NVIDIA)
+parakeet-tdt-0.6b-v3:
+  backend: nemo
+  model_id: nvidia/parakeet-tdt-0.6b-v3
+  family: FastConformer + TDT
+  params: 600M
+  languages: 25 European (no vi)
+  license: CC-BY-4.0
+  released: 2025-08
+  notes: throughput king on the Open ASR Leaderboard (RTFx in the thousands)
+
+canary-1b-flash:
+  backend: nemo
+  model_id: nvidia/canary-1b-flash
+  family: FastConformer encoder + Transformer decoder (AED)
+  params: 883M
+  languages: en, de, es, fr (+ translation)
+  license: CC-BY-4.0
+  released: 2025-03
+
+nemotron-3.5-asr-streaming:
+  backend: nemo
+  model_id: TODO-check-hf-card   # NVIDIA Nemotron 3.5 ASR, cache-aware streaming, 80 ms - 1.12 s latency
+  family: cache-aware FastConformer (streaming)
+  params: 600M
+  languages: 40 language-locales
+  streaming: true
+  license: OpenMDW-1.1
+  released: 2026-06
+  notes: native streaming; latency chosen at inference (course/09)
+
+# ------------------------------------------------------------------ speech-LLMs (encoder + adapter + LLM)
+qwen3-asr-1.7b:
+  backend: remote
+  model_id: Qwen/Qwen3-ASR-1.7B
+  options: {base_url: "http://127.0.0.1:8001/v1"}
+  family: speech-LLM (Qwen3)
+  params: 1.7B
+  languages: 30+ (incl. vi; check card)
+  streaming: true
+  license: Apache-2.0
+  released: 2026-01
+  notes: serve with `qwen-asr-serve` / vLLM (course/14), then call through this OpenAI-compatible backend
+
+qwen3-asr-0.6b:
+  backend: remote
+  model_id: Qwen/Qwen3-ASR-0.6B
+  options: {base_url: "http://127.0.0.1:8001/v1"}
+  family: speech-LLM (Qwen3)
+  params: 0.6B
+  languages: 30+ (incl. vi; check card)
+  streaming: true
+  license: Apache-2.0
+  released: 2026-01
+  notes: best accuracy/efficiency trade-off per the tech report (~92 ms TTFT)
+
+granite-speech-4.1-2b:
+  backend: hf
+  model_id: ibm-granite/granite-speech-4.1-2b
+  family: speech-LLM (Granite)
+  params: 2B
+  languages: en, fr, de, es, pt, ja
+  license: Apache-2.0
+  released: 2026-04
+  notes: also -plus (speaker attribution, word timestamps) and -nar (non-autoregressive editing) variants
+
+voxtral-mini-3b:
+  backend: remote
+  model_id: mistralai/Voxtral-Mini-3B-2507
+  options: {base_url: "http://127.0.0.1:8001/v1"}
+  family: speech-LLM (Mistral)
+  params: 3B
+  languages: multilingual
+  license: Apache-2.0
+  released: 2025-07
+  notes: vLLM supports /v1/audio/transcriptions; see also Voxtral Mini 4B Realtime (2026-02, streaming)
+
+# ------------------------------------------------------------------ small / edge
+moonshine-base:
+  backend: hf
+  model_id: UsefulSensors/moonshine-base
+  family: AED (variable-length encoder, no 30 s padding)
+  params: 61M
+  languages: en
+  license: MIT
+  released: 2024-10
+  notes: edge / low-latency English
+
+zipformer-vi-sherpa:
+  backend: sherpa
+  options:
+    factory: from_transducer
+    kwargs: {encoder: TODO, decoder: TODO, joiner: TODO, tokens: TODO, num_threads: 4}
+  family: Zipformer transducer (k2/icefall)
+  languages: vi
+  license: check model card
+  notes: point kwargs at a downloaded Vietnamese Zipformer ONNX export (course/15)
+
+# ------------------------------------------------------------------ test double
+dummy:
+  backend: dummy
+  family: none
+  notes: returns a fixed string; used by tests and `masr serve` smoke checks
+  verified: true

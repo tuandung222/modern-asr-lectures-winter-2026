@@ -1,0 +1,30 @@
+# python / tooling
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+dist/
+build/
+
+# never commit data, weights or results
+runs/
+data/
+models/
+checkpoints/
+*.wav
+*.flac
+*.mp3
+*.m4a
+*.onnx
+*.nemo
+*.safetensors
+*.bin
+*.pt
+*.gguf
+
+# secrets
+.env
+.env.*
+*.token

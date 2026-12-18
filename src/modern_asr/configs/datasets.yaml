@@ -1,0 +1,35 @@
+# Evaluation sets, all read with `datasets` streaming=True (nothing is written to disk except HF cache
+# metadata). Snapshot: 2026-12-18 22:10 (GMT+7). `verified: true` = this repo's bench ran it.
+
+librispeech-test-clean:
+  path: hf-audio/esb-datasets-test-only-sorted   # the Open ASR Leaderboard's eval mirror
+  config: librispeech
+  split: test.clean
+  text: text
+  lang: en
+  verified: true
+
+librispeech-test-other:
+  path: hf-audio/esb-datasets-test-only-sorted
+  config: librispeech
+  split: test.other
+  text: text
+  lang: en
+
+earnings22:
+  path: hf-audio/esb-datasets-test-only-sorted
+  config: earnings22
+  split: test
+  text: text
+  lang: en
+  notes: long-form-ish financial calls; harder vocabulary
+
+fleurs-vi:
+  path: google/fleurs
+  data_dir: vi_vn          # parquet branch layout: vi_vn/{train,validation,test}/0.parquet
+  revision: refs/convert/parquet
+  split: test
+  text: transcription      # lowercase, no punctuation, old tone style ("hóa"); raw_transcription keeps casing
+  lang: vi
+  notes: FLEURS ships a loading script; the auto-converted parquet branch avoids running it
+  verified: true

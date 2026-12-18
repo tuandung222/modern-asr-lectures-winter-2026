@@ -1,0 +1,26 @@
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - name: Install (CPU torch keeps CI small)
+        run: |
+          uv venv --python 3.12
+          uv pip install --torch-backend=cpu torch
+          uv pip install -e . --group dev
+      - name: Lint
+        run: |
+          uv run --no-sync ruff check .
+          uv run --no-sync ruff format --check .
+      - name: Type check (advisory)
+        continue-on-error: true
+        run: uvx ty check src
+      - name: Tests
+        run: uv run --no-sync pytest -m "not slow"
