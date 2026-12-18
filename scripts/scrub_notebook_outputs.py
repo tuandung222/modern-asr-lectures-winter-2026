@@ -70,6 +70,28 @@ def _scrub_text(text: str) -> str:
     return PATH.sub(_replace, ANSI.sub("", text))
 
 
+# stderr lines that only describe the machine that executed the notebook (driver/CUDA mismatch,
+# optional C++ extensions, anonymous Hub access); a Colab reader would never see them
+NOISE = re.compile(
+    r"driver on your system is too old|_cuda_getDeviceCount\(\) > 0|"
+    r"Skipping import of cpp extensions|unauthenticated requests to the HF Hub|"
+    r"Failed to persist telemetry device ID"
+)
+
+
+def _drop_noise(cell: dict) -> None:
+    kept = []
+    for out in cell.get("outputs", []):
+        if out.get("output_type") == "stream":  # `!cmd` output arrives on stdout
+            text = out["text"] if isinstance(out["text"], str) else "".join(out["text"])
+            lines = [ln for ln in text.splitlines(keepends=True) if not NOISE.search(ln)]
+            if not "".join(lines).strip():
+                continue
+            out["text"] = lines
+        kept.append(out)
+    cell["outputs"] = kept
+
+
 def _texts(output: dict):
     """Yield (container, key) pairs holding text in a notebook output."""
     if "text" in output:
@@ -93,6 +115,8 @@ def process(path: Path, check: bool) -> list[str]:
     nb = json.loads(path.read_text(encoding="utf-8"))
     leaks: list[str] = []
     for cell in nb.get("cells", []):
+        if not check and cell.get("cell_type") == "code":
+            _drop_noise(cell)
         for out in cell.get("outputs", []):
             for container, key in _texts(out):
                 if check:

@@ -56,9 +56,11 @@ def iter_dataset(spec: DatasetSpec, limit: int | None = None) -> Iterator[Uttera
         revision=spec.revision,
     )
     ds = ds.cast_column(spec.audio, datasets.Audio(decode=False))
+    if limit is not None:
+        # take() ends the stream cleanly; breaking out of the loop instead can leave the streaming
+        # reader's background threads alive and hang the interpreter at exit
+        ds = ds.take(limit)
     for i, row in enumerate(ds):
-        if limit is not None and i >= limit:
-            break
         audio = row[spec.audio]
         src = audio.get("bytes") or audio.get("path")
         yield Utterance(id=str(row.get("id", i)), audio=load_audio(src), text=row[spec.text])
