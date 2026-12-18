@@ -41,7 +41,7 @@ all = ["modern-asr[hf,faster-whisper,sherpa,serve]"]
 masr = "modern_asr.cli:app"
 
 [project.urls]
-Homepage = "https://github.com/tuandung222/modern-asr"
+Homepage = "https://github.com/tuandung222/modern-asr-lectures-winter-2026"
 
 [dependency-groups]
 dev = [

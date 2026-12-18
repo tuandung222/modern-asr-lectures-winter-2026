@@ -1,4 +1,4 @@
-# modern-asr
+# modern-asr · lectures, winter 2026
 
 **Learn modern speech recognition by building it, measuring it and serving it.**
 From log-mels and CTC written by hand to 2026 speech-LLMs, streaming, quantization and an

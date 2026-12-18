@@ -1,4 +1,4 @@
-# modern-asr (tiếng Việt)
+# modern-asr · bài giảng mùa đông 2026 (tiếng Việt)
 
 _Cập nhật: 2026-12-18 22:30 (GMT+7)_
 
